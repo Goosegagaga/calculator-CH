@@ -1,0 +1,90 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Калькулятор на C#";
+}
+
+<h2>Калькулятор на C#</h2>
+
+<form method="post">
+    <input type="number" step="any" asp-for="Num1" required />
+    
+    <select asp-for="Operation">
+        <option value="+">+</option>
+        <option value="-">-</option>
+        <option value="*">*</option>
+        <option value="/">/</option>
+        <option value="^">^</option>
+    </select>
+    
+    <input type="number" step="any" asp-for="Num2" required />
+    
+    <button type="submit">Посчитать</button>
+</form>
+
+@if (Model.Result != null)
+{
+    <h3>Результат: @Model.Result</h3>
+}
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <p style="color: red;">@Model.Error</p>
+}
+
+<details style="margin-top: 20px;">
+    <summary style="cursor: pointer; font-weight: bold;">
+        Показать код
+    </summary>
+    <pre style="background-color: #e2e0e0; padding: 12px; border-radius: 5px; margin-top: 10px; width: fit-content; max-width: 100%; overflow-x: auto;"><code><code>
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+
+namespace Коды.Pages;
+
+public class IndexModel : PageModel
+{
+    [BindProperty]
+    public double? Num1 { get; set; }
+    [BindProperty]
+    public double? Num2 { get; set; }
+    [BindProperty]
+    public string Operation { get; set; } = "+";
+    public double? Result { get; set; }
+    public string? Error { get; set; }
+    public void OnPost()
+    {
+        if (Num1 == null || Num2 == null)
+        {
+            Error = "Введите корректные числа";
+            return;
+        }
+
+        switch (Operation)
+        {
+            case "+":
+                Result = Num1 + Num2;
+                break;
+            case "-":
+                Result = Num1 - Num2;
+                break;
+            case "*":
+                Result = Num1 * Num2;
+                break;
+            case "/":
+                if (Num2 == 0)
+                    Error = "На ноль делить нельзя";
+                else
+                    Result = Num1 / Num2;
+                break;
+            case "^":
+                Result = Math.Pow(Num1.Value, Num2.Value);
+                break;
+            default:
+                Error = "Неизвестная операция";
+                break;
+        }
+    }
+}
+    </code></pre>
+</details>
